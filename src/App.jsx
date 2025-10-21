@@ -1,15 +1,19 @@
-import './App.css'
+import React from "react";
+import { Routes, Route } from "react-router-dom";
+import Header from "./Components/Header";
+import NosSalles from "./pages/NosSalles";
+import PlanningGlobal from "./pages/PlanningGlobal";
+import "./App.css";
 
-function App() {
-  
-
+export default function App() {
   return (
     <>
-      
-      <h1>BookMyMeetingRoom</h1>
-      
+      <Header />
+      <Routes>
+        <Route path="/" element={<NosSalles />} />
+        <Route path="/salles" element={<NosSalles />} />
+        <Route path="/planningGlobal" element={<PlanningGlobal />} />
+      </Routes>
     </>
-  )
+  );
 }
-
-export default App
