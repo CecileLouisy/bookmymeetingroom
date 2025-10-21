@@ -1,0 +1,10 @@
+{
+  "salles": [
+    { "idSalle": 1, "nomSalle": "Henesys", "capaciteSalle": 10 },
+    { "idSalle": 2, "nomSalle": "Ellinia", "capaciteSalle": 20 },
+    { "idSalle": 3, "nomSalle": "Perion", "capaciteSalle": 30 }
+  ],
+  "reservations": [
+    { "idReservation": 1, "nbPersonnes": 8, "dateDebut": "2025-10-21T09:00:00", "dateFin": "2025-10-21T11:00:00", "idSalle": 1 }
+  ]
+}
