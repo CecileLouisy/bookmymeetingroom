@@ -1,10 +1,62 @@
 {
   "salles": [
-    { "idSalle": 1, "nomSalle": "Henesys", "capaciteSalle": 10 },
-    { "idSalle": 2, "nomSalle": "Ellinia", "capaciteSalle": 20 },
-    { "idSalle": 3, "nomSalle": "Perion", "capaciteSalle": 30 }
+    {
+      "idSalle": 1,
+      "nomSalle": "Henesys",
+      "capaciteSalle": 10,
+      "id": "aa29"
+    },
+    {
+      "idSalle": 2,
+      "nomSalle": "Ellinia",
+      "capaciteSalle": 20,
+      "id": "8767"
+    },
+    {
+      "idSalle": 3,
+      "nomSalle": "Perion",
+      "capaciteSalle": 30,
+      "id": "4e90"
+    },
+    {
+      "id": "705a",
+      "nomSalle": "Bob",
+      "capaciteSalle": 3
+    },
+    {
+      "id": "3641",
+      "nomSalle": "Bob",
+      "capaciteSalle": 3
+    },
+    {
+      "id": "115a",
+      "nomSalle": "",
+      "capaciteSalle": 0
+    },
+    {
+      "id": "9625",
+      "nomSalle": "Lolilol",
+      "capaciteSalle": 56
+    },
+    {
+      "id": "a143",
+      "nomSalle": "Coucou",
+      "capaciteSalle": 30
+    },
+    {
+      "id": "d6f1",
+      "nomSalle": "yoyo",
+      "capaciteSalle": 2
+    }
   ],
   "reservations": [
-    { "idReservation": 1, "nbPersonnes": 8, "dateDebut": "2025-10-21T09:00:00", "dateFin": "2025-10-21T11:00:00", "idSalle": 1 }
+    {
+      "idReservation": 1,
+      "nbPersonnes": 8,
+      "dateDebut": "2025-10-21T09:00:00",
+      "dateFin": "2025-10-21T11:00:00",
+      "idSalle": 1,
+      "id": "e6f6"
+    }
   ]
 }
