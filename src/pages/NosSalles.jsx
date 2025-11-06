@@ -1,26 +1,93 @@
 import { useEffect, useState } from "react";
-import { Grid, Card, CardContent, CardActions, Typography, IconButton, Button, Box } from "@mui/material";
+import {
+  Grid,
+  Card,
+  CardContent,
+  CardActions,
+  Typography,
+  IconButton,
+  Button,
+  Box,
+} from "@mui/material";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
+import AjouterSalle from "../Components/Modales/Salle/AjouterSalle";
 
 export default function NosSalles() {
   const [salles, setSalles] = useState([]);
+  const [openModal, setOpenModal] = useState(false);
 
-  useEffect(() => {    
+  useEffect(() => {
     fetch("http://localhost:3001/salles")
       .then((res) => res.json())
       .then((data) => setSalles(data))
-      .catch((error) => console.error("Erreur lors du chargement des salles :", error));
+      .catch((error) =>
+        console.error("Erreur lors du chargement des salles :", error)
+      );
   }, []);
 
-return (
+  const handleOpenModal = () => setOpenModal(true);
+  const handleCloseModal = () => setOpenModal(false);
+
+  return (
     <Box sx={{ p: 3 }}>
       <Typography variant="h4" gutterBottom sx={{ mb: 4, fontWeight: 700 }}>
         Nos Salles
       </Typography>
 
       <Grid container spacing={3}>
+        
+        {/* Carte Ajouter une salle */}
+        <Grid item xs={12} sm={6} md={4}>
+          <Card
+            onClick={handleOpenModal}
+            sx={{
+              backgroundColor: "#1e1e1e", 
+              color: "#E5E7EB",
+              border: "1px solid #333",
+              borderRadius: 3,
+              boxShadow: 2,
+              p: 1,
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              flexDirection: "column",
+              transition: "all 0.2s ease-in-out",
+              "&:hover": {
+                backgroundColor: "#222",
+                borderColor: "#90CAF9",
+                transform: "scale(1.02)",
+              },
+            }}
+          >
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                textAlign: "center",
+                py: 4,
+              }}
+            >
+              <AddIcon sx={{ fontSize: 36, color: "#90CAF9", mb: 1 }} />
+              <Typography
+                variant="h6"
+                sx={{
+                  fontWeight: 600,
+                  color: "#E5E7EB",
+                }}
+              >
+                Ajouter une salle
+              </Typography>
+            </Box>
+          </Card>
+        </Grid>
+
+
+        {/* Cartes des salles */}
         {salles.map((salle) => (
           <Grid item xs={12} sm={6} md={4} key={salle.idSalle}>
             <Card
@@ -33,7 +100,6 @@ return (
                 p: 1,
               }}
             >
-              {/* Ligne du haut : icônes à droite */}
               <Box
                 sx={{
                   display: "flex",
@@ -57,7 +123,6 @@ return (
                 </IconButton>
               </Box>
 
-              {/* Contenu principal */}
               <CardContent sx={{ textAlign: "center" }}>
                 <Typography variant="h6" sx={{ fontWeight: 600 }}>
                   {salle.nomSalle}
@@ -71,7 +136,6 @@ return (
                 </Typography>
               </CardContent>
 
-              {/* Boutons d’action */}
               <CardActions
                 sx={{
                   display: "flex",
@@ -101,6 +165,9 @@ return (
           </Grid>
         ))}
       </Grid>
+
+      {/* Modale Ajouter Salle */}
+      <AjouterSalle open={openModal} onClose={handleCloseModal} />
     </Box>
   );
 }
