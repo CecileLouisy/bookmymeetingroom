@@ -12,11 +12,20 @@ import {
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
-import AjouterSalle from "../Components/Modales/Salle/AjouterSalle";
+import AjouterSalle from "../components/modales/salle/AjouterSalle";
+import ModifierSalle from "../components/modales/salle/ModifierSalle";
 
 export default function NosSalles() {
   const [salles, setSalles] = useState([]);
   const [openModal, setOpenModal] = useState(false);
+
+  const [openEditModal, setOpenEditModal] = useState(false);
+  const [selectedSalleId, setSelectedSalleId] = useState(null);
+
+  const handleOpenEdit = (id) => {
+    setSelectedSalleId(id);
+    setOpenEditModal(true);
+  };
 
   useEffect(() => {
     fetch("http://localhost:3001/salles")
@@ -37,13 +46,13 @@ export default function NosSalles() {
       </Typography>
 
       <Grid container spacing={3}>
-        
+
         {/* Carte Ajouter une salle */}
         <Grid item xs={12} sm={6} md={4}>
           <Card
             onClick={handleOpenModal}
             sx={{
-              backgroundColor: "#1e1e1e", 
+              backgroundColor: "#1e1e1e",
               color: "#E5E7EB",
               border: "1px solid #333",
               borderRadius: 3,
@@ -89,7 +98,7 @@ export default function NosSalles() {
 
         {/* Cartes des salles */}
         {salles.map((salle) => (
-          <Grid item xs={12} sm={6} md={4} key={salle.idSalle}>
+          <Grid item xs={12} sm={6} md={4} key={salle.id}>
             <Card
               sx={{
                 backgroundColor: "#1e1e1e",
@@ -111,9 +120,11 @@ export default function NosSalles() {
                   aria-label="modifier"
                   size="small"
                   sx={{ color: "#90CAF9" }}
+                  onClick={() => handleOpenEdit(salle.id)}
                 >
                   <EditIcon fontSize="small" />
                 </IconButton>
+
                 <IconButton
                   aria-label="supprimer"
                   size="small"
@@ -166,8 +177,11 @@ export default function NosSalles() {
         ))}
       </Grid>
 
-      {/* Modale Ajouter Salle */}
+      {/* Modales */}
       <AjouterSalle open={openModal} onClose={handleCloseModal} />
+      <ModifierSalle open={openEditModal} onClose={() => setOpenEditModal(false)} salleId={selectedSalleId}
+/>
+
     </Box>
   );
 }

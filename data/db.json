@@ -1,19 +1,16 @@
 {
   "salles": [
     {
-      "idSalle": 1,
       "nomSalle": "Henesys",
-      "capaciteSalle": 10,
+      "capaciteSalle": 60,
       "id": "aa29"
     },
     {
-      "idSalle": 2,
       "nomSalle": "Ellinia",
       "capaciteSalle": 20,
       "id": "8767"
     },
     {
-      "idSalle": 3,
       "nomSalle": "Perion",
       "capaciteSalle": 30,
       "id": "4e90"
@@ -47,6 +44,11 @@
       "id": "d6f1",
       "nomSalle": "yoyo",
       "capaciteSalle": 2
+    },
+    {
+      "nomSalle": "123Soleil!!!",
+      "capaciteSalle": 123,
+      "id": "2574"
     }
   ],
   "reservations": [
