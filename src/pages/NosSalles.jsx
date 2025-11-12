@@ -15,14 +15,22 @@ import AddIcon from "@mui/icons-material/Add";
 import AjouterSalle from "../components/modales/salle/AjouterSalle";
 import ModifierSalle from "../components/modales/salle/ModifierSalle";
 import SupprimerSalle from "../components/modales/salle/SupprimerSalle";
+import ReserverSalle from "../components/modales/reservation/ReserverSalle";
 
 export default function NosSalles() {
   const [salles, setSalles] = useState([]);
   const [openModal, setOpenModal] = useState(false);
-
   const [openEditModal, setOpenEditModal] = useState(false);
   const [selectedSalleId, setSelectedSalleId] = useState(null);
   const [openDeleteModal, setOpenDeleteModal] = useState(false);
+
+  const [openReserveModal, setOpenReserveModal] = useState(false);
+  const [selectedSalle, setSelectedSalle] = useState(null);
+
+  const handleOpenReserve = (salle) => {
+    setSelectedSalle(salle);
+    setOpenReserveModal(true);
+  };
 
   const handleOpenDelete = (id) => {
     setSelectedSalleId(id);
@@ -168,6 +176,7 @@ export default function NosSalles() {
                   size="small"
                   color="primary"
                   sx={{ textTransform: "none" }}
+                  onClick={() => handleOpenReserve(salle)}
                 >
                   Réserver
                 </Button>
@@ -189,6 +198,8 @@ export default function NosSalles() {
       <AjouterSalle open={openModal} onClose={handleCloseModal} />
       <ModifierSalle open={openEditModal} onClose={() => setOpenEditModal(false)} salleId={selectedSalleId} />
       <SupprimerSalle open={openDeleteModal} onClose={() => setOpenDeleteModal(false)} salleId={selectedSalleId} />
+      <ReserverSalle open={openReserveModal} onClose={() => setOpenReserveModal(false)} salle={selectedSalle} />
+
 
     </Box>
   );
