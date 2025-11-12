@@ -1,54 +1,29 @@
 {
   "salles": [
     {
+      "id": "ca62",
+      "nomSalle": "Orbis",
+      "capaciteSalle": 50
+    },
+    {
+      "id": "c3c6",
       "nomSalle": "Henesys",
-      "capaciteSalle": 60,
-      "id": "aa29"
+      "capaciteSalle": 15
     },
     {
-      "nomSalle": "Ellinia",
-      "capaciteSalle": 20,
-      "id": "8767"
-    },
-    {
+      "id": "0bfa",
       "nomSalle": "Perion",
-      "capaciteSalle": 30,
-      "id": "4e90"
+      "capaciteSalle": 20
     },
     {
-      "id": "705a",
-      "nomSalle": "Bob",
-      "capaciteSalle": 3
-    },
-    {
-      "id": "3641",
-      "nomSalle": "Bob",
-      "capaciteSalle": 3
-    },
-    {
-      "id": "115a",
-      "nomSalle": "",
-      "capaciteSalle": 0
-    },
-    {
-      "id": "9625",
-      "nomSalle": "Lolilol",
-      "capaciteSalle": 56
-    },
-    {
-      "id": "a143",
-      "nomSalle": "Coucou",
+      "id": "09b9",
+      "nomSalle": "Nautilus",
       "capaciteSalle": 30
     },
     {
-      "id": "d6f1",
-      "nomSalle": "yoyo",
-      "capaciteSalle": 2
-    },
-    {
-      "nomSalle": "123Soleil!!!",
-      "capaciteSalle": 123,
-      "id": "2574"
+      "id": "a89b",
+      "nomSalle": "Ludibrium",
+      "capaciteSalle": 150
     }
   ],
   "reservations": [

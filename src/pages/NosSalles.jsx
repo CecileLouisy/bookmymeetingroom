@@ -14,6 +14,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
 import AjouterSalle from "../components/modales/salle/AjouterSalle";
 import ModifierSalle from "../components/modales/salle/ModifierSalle";
+import SupprimerSalle from "../components/modales/salle/SupprimerSalle";
 
 export default function NosSalles() {
   const [salles, setSalles] = useState([]);
@@ -21,6 +22,12 @@ export default function NosSalles() {
 
   const [openEditModal, setOpenEditModal] = useState(false);
   const [selectedSalleId, setSelectedSalleId] = useState(null);
+  const [openDeleteModal, setOpenDeleteModal] = useState(false);
+
+  const handleOpenDelete = (id) => {
+    setSelectedSalleId(id);
+    setOpenDeleteModal(true);
+  };
 
   const handleOpenEdit = (id) => {
     setSelectedSalleId(id);
@@ -129,6 +136,7 @@ export default function NosSalles() {
                   aria-label="supprimer"
                   size="small"
                   sx={{ color: "#f44336" }}
+                  onClick={() => handleOpenDelete(salle.id)}
                 >
                   <DeleteIcon fontSize="small" />
                 </IconButton>
@@ -179,8 +187,8 @@ export default function NosSalles() {
 
       {/* Modales */}
       <AjouterSalle open={openModal} onClose={handleCloseModal} />
-      <ModifierSalle open={openEditModal} onClose={() => setOpenEditModal(false)} salleId={selectedSalleId}
-/>
+      <ModifierSalle open={openEditModal} onClose={() => setOpenEditModal(false)} salleId={selectedSalleId} />
+      <SupprimerSalle open={openDeleteModal} onClose={() => setOpenDeleteModal(false)} salleId={selectedSalleId} />
 
     </Box>
   );

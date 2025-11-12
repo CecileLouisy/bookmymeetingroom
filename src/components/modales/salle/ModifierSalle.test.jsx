@@ -96,12 +96,12 @@ describe("Mise à jour d'une salle", () => {
 //Validation du formulaire
 describe("Validation du formulaire", () => {
   test("n'envoie rien si les champs sont vides", async () => {
-    // 🧩 Mock fetch minimal pour éviter le crash du useEffect
+    // Mock fetch minimal pour éviter le crash du useEffect
     global.fetch = jest.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({}) }));
 
     render(<ModifierSalle open={true} onClose={jest.fn()} salleId="a143" />);
 
-    // 🧪 Effacer les champs
+    // Effacer les champs
     fireEvent.change(screen.getByLabelText(/Nom de la salle/i), {
       target: { value: "" },
     });
