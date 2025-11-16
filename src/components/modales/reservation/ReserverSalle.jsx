@@ -10,11 +10,16 @@ import {
   Alert,
   Typography,
 } from "@mui/material";
+import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
+import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+import { DateTimePicker } from "@mui/x-date-pickers/DateTimePicker";
+import dayjs from "dayjs";
+import 'dayjs/locale/fr';
 
 export default function ReserverSalle({ open, onClose, salle }) {
   const [nbPersonnes, setNbPersonnes] = useState("");
-  const [dateDebut, setDateDebut] = useState("");
-  const [dateFin, setDateFin] = useState("");
+  const [dateDebut, setDateDebut] = useState(dayjs());
+  const [dateFin, setDateFin] = useState(dayjs().add(1, "hour"));
   const [errors, setErrors] = useState({
     nbPersonnes: false,
     dateDebut: false,
@@ -22,40 +27,52 @@ export default function ReserverSalle({ open, onClose, salle }) {
     capacite: false,
     dateInvalide: false,
     ordreDates: false,
+    conflit: false,
   });
   const [toastOpen, setToastOpen] = useState(false);
+  const [reservationsExistantes, setReservationsExistantes] = useState([]);
 
-  // Formattage date
-  const toLocalISOString = (date) => {
-    const tzOffset = date.getTimezoneOffset() * 60000; 
-    const localISO = new Date(date - tzOffset).toISOString().slice(0, 16);
-    return localISO;
-  };
-
-   // Fonction d'arrondi au prochain quart d'heure
-  const getNextQuarterHour = () => {
-    const now = new Date();
-    const minutes = now.getMinutes();
-    const remainder = 15 - (minutes % 15);
-    now.setMinutes(minutes + remainder);
-    now.setSeconds(0, 0);
-    return now;
-  };
-
-   // Initialisation des dates
+  // Charger les réservations existantes
   useEffect(() => {
-    if (open) {
-      const debut = getNextQuarterHour();
-      const fin = new Date(debut.getTime() + 60 * 60 * 1000); // +1h
-      setDateDebut(toLocalISOString(debut));
-      setDateFin(toLocalISOString(fin));
+    if (open && salle?.id) {
+      fetch(`http://localhost:3001/reservations?idSalle=${salle.id}`)
+        .then((res) => res.json())
+        .then((data) => setReservationsExistantes(data))
+        .catch(() => setReservationsExistantes([]));
     }
-  }, [open]);
+  }, [open, salle]);
+
+  // Désactiver les heures déjà réservées
+  const shouldDisableTime = (value, view) => {
+    if (view !== "minutes" && view !== "hours") return false;
+    const selectedDate = dateDebut || dayjs();
+
+    return reservationsExistantes.some((r) => {
+      const rDebut = dayjs(r.dateDebut);
+      const rFin = dayjs(r.dateFin);
+      return (
+        selectedDate.isSame(rDebut, "day") &&
+        value >= rDebut.hour() &&
+        value < rFin.hour()
+      );
+    });
+  };
+
+  // arrondir au quart d'heure
+  const roundToNearestQuarterHour = (date) => {
+    if (!dayjs(date).isValid()) return dayjs();
+    const minutes = dayjs(date).minute();
+    const rounded = Math.round(minutes / 15) * 15;
+    return dayjs(date).minute(rounded).second(0);
+  };
 
   const handleSubmit = async () => {
-    const now = new Date();
-    const dateDebutObj = dateDebut ? new Date(dateDebut) : null;
-    const dateFinObj = dateFin ? new Date(dateFin) : null;
+    const now = dayjs();
+    const conflit = reservationsExistantes.some((r) => {
+      const rDebut = dayjs(r.dateDebut);
+      const rFin = dayjs(r.dateFin);
+      return dateDebut.isBefore(rFin) && dateFin.isAfter(rDebut);
+    });
 
     const newErrors = {
       nbPersonnes: nbPersonnes === "" || Number(nbPersonnes) < 1,
@@ -63,12 +80,12 @@ export default function ReserverSalle({ open, onClose, salle }) {
       dateFin: !dateFin,
       capacite:
         salle && nbPersonnes !== "" && Number(nbPersonnes) > salle.capaciteSalle,
-      dateInvalide: dateDebutObj && dateDebutObj < now,
-      ordreDates: dateDebutObj && dateFinObj && dateFinObj <= dateDebutObj,
+      dateInvalide: dateDebut && dateDebut.isBefore(now),
+      ordreDates: dateFin && dateFin.isBefore(dateDebut),
+      conflit,
     };
 
     setErrors(newErrors);
-
     if (Object.values(newErrors).some(Boolean)) return;
 
     await fetch("http://localhost:3001/reservations", {
@@ -76,8 +93,8 @@ export default function ReserverSalle({ open, onClose, salle }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         nbPersonnes: Number(nbPersonnes),
-        dateDebut,
-        dateFin,
+        dateDebut: dateDebut.toISOString(),
+        dateFin: dateFin.toISOString(),
         idSalle: salle.id,
       }),
     });
@@ -85,8 +102,8 @@ export default function ReserverSalle({ open, onClose, salle }) {
     setToastOpen(true);
     onClose();
     setNbPersonnes("");
-    setDateDebut("");
-    setDateFin("");
+    setDateDebut(dayjs());
+    setDateFin(dayjs().add(1, "hour"));
     setErrors({
       nbPersonnes: false,
       dateDebut: false,
@@ -94,17 +111,49 @@ export default function ReserverSalle({ open, onClose, salle }) {
       capacite: false,
       dateInvalide: false,
       ordreDates: false,
+      conflit: false,
     });
 
-    setTimeout(() => {
-      window.location.reload();
-    }, 1000);
+    setTimeout(() => window.location.reload(), 1000);
   };
 
-  const nowIso = toLocalISOString(new Date());
+  // 15min affichage
+  useEffect(() => {
+    const observer = new MutationObserver(() => {
+      const allLists = document.querySelectorAll('ul[role="listbox"]');
+
+      allLists.forEach((list) => {
+        const options = list.querySelectorAll('[role="option"]');
+        const texts = Array.from(options).map((el) => el.textContent?.trim());
+        const numericValues = texts
+          .filter((txt) => /^\d+$/.test(txt))
+          .map((txt) => Number(txt));
+
+
+        const isMinuteColumn =
+          numericValues.length > 0 &&
+          numericValues.every((v) => v >= 0 && v < 60) &&
+          numericValues.some((v) => v >= 45);
+
+        if (isMinuteColumn) {
+          options.forEach((el) => {
+            const txt = el.textContent?.trim();
+            if (!["00", "15", "30", "45"].includes(txt)) {
+              el.style.display = "none";
+            } else {
+              el.style.display = "flex";
+            }
+          });
+        }
+      });
+    });
+
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <>
+    <LocalizationProvider dateAdapter={AdapterDayjs}>
       <Dialog
         open={open}
         onClose={onClose}
@@ -122,7 +171,7 @@ export default function ReserverSalle({ open, onClose, salle }) {
           },
         }}
       >
-        <DialogTitle>
+        <DialogTitle component="div">
           <Typography variant="h6" sx={{ fontWeight: 700, color: "#E5E7EB" }}>
             Réserver une salle
           </Typography>
@@ -143,6 +192,7 @@ export default function ReserverSalle({ open, onClose, salle }) {
             pt: 2,
           }}
         >
+          {/* Nombre de personnes */}
           <TextField
             label="Nombre de personnes"
             type="number"
@@ -154,10 +204,10 @@ export default function ReserverSalle({ open, onClose, salle }) {
               errors.nbPersonnes
                 ? "Le nombre de personnes est requis"
                 : errors.capacite
-                ? "Le nombre de personnes dépasse la capacité de la salle"
-                : ""
+                  ? "Le nombre dépasse la capacité de la salle"
+                  : ""
             }
-            slotProps={{
+            slotProps={{              
               inputLabel: { sx: { color: "#aaa" } },
               input: { sx: { color: "#E5E7EB" } },
               htmlInput: { min: 1 },
@@ -165,88 +215,121 @@ export default function ReserverSalle({ open, onClose, salle }) {
             sx={{
               mt: 1,
               "& .MuiOutlinedInput-root": {
-                "& fieldset": { borderColor: "#444" },
+                "& fieldset": { borderColor: "#555" },
                 "&:hover fieldset": { borderColor: "#90CAF9" },
                 "&.Mui-focused fieldset": { borderColor: "#90CAF9" },
               },
+              "& .MuiFormHelperText-root": { color: "#aaa" },
             }}
           />
 
-          <TextField
+          <DateTimePicker
             label="Date de début"
-            type="datetime-local"
-            variant="outlined"
+            format="DD/MM/YYYY HH:mm"
             value={dateDebut}
-            onChange={(e) => setDateDebut(e.target.value)}
-            error={errors.dateDebut || errors.dateInvalide}
-            helperText={
-              errors.dateDebut
-                ? "La date de début est requise"
-                : errors.dateInvalide
-                ? "La date de début ne peut pas être antérieure à maintenant"
-                : ""
-            }
-            slotProps={{
-              inputLabel: { shrink: true, sx: { color: "#aaa" } },
-              input: {
-                sx: {
-                  color: "#E5E7EB",
-                  "&::-webkit-datetime-edit": { color: "transparent" },
-                  "&:focus::-webkit-datetime-edit": { color: "#E5E7EB" },
-                  "&::-webkit-calendar-picker-indicator": { filter: "invert(1)" },
-                },
-                inputProps: {
-                  min: nowIso, // bloque les dates antérieures à maintenant
-                  step: 900 // pas de 15min
-                },
-              },
+            onChange={(newValue) => setDateDebut(roundToNearestQuarterHour(newValue))}
+            // minDateTime={dayjs()}
+            ampm={false}
+            minutesStep={15}
+            shouldDisableTime={(value, view) => {
+              if (view === "minutes") {
+                const minutes = value.minute();
+                return minutes % 15 !== 0;
+              }
+              if (view === "hours") return shouldDisableTime(value, view);
+              return false;
             }}
-            sx={{
-              "& .MuiOutlinedInput-root": {
-                "& fieldset": { borderColor: "#444" },
-                "&:hover fieldset": { borderColor: "#90CAF9" },
-                "&.Mui-focused fieldset": { borderColor: "#90CAF9" },
+            slotProps={{
+              textField: {
+                "data-testid":"date-debut-picker",
+                error: errors.dateDebut || errors.dateInvalide || errors.conflit,
+                helperText:
+                  errors.dateDebut
+                    ? "La date de début est requise"
+                    : errors.dateInvalide
+                      ? "La date ne peut pas être antérieure à maintenant"
+                      : errors.conflit
+                        ? "Ce créneau est déjà réservé pour cette salle"
+                        : "",
+                InputLabelProps: { sx: { color: "#aaa !important" } },
+                InputProps: { sx: { color: "#E5E7EB !important" } },
+                sx: {
+                  "& .MuiOutlinedInput-root": {
+                    "& fieldset": {
+                      borderColor: "#555 !important",
+                    },
+                    "&:hover fieldset": {
+                      borderColor: "#90CAF9 !important",
+                    },
+                    "&.Mui-focused fieldset": {
+                      borderColor: "#90CAF9 !important",
+                    },
+                  },
+                  "& .MuiInputBase-input": {
+                    color: "#E5E7EB !important",
+                    "&::placeholder": { color: "#aaa !important", opacity: 1 },
+                  },
+                  "& .MuiInputLabel-root": { color: "#aaa !important" },
+                  "& .MuiSvgIcon-root": { color: "#E5E7EB !important" },
+                },
               },
             }}
           />
 
-          <TextField
+          <DateTimePicker
             label="Date de fin"
-            type="datetime-local"
-            variant="outlined"
+            format="DD/MM/YYYY HH:mm"
             value={dateFin}
-            onChange={(e) => setDateFin(e.target.value)}
-            error={errors.dateFin || errors.ordreDates}
-            helperText={
-              errors.dateFin
-                ? "La date de fin est requise"
-                : errors.ordreDates
-                ? "La date de fin doit être postérieure à la date de début"
-                : ""
-            }
-            slotProps={{
-              inputLabel: { shrink: true, sx: { color: "#aaa" } },
-              input: {
-                sx: {
-                  color: "#E5E7EB",
-                  "&::-webkit-datetime-edit": { color: "transparent" },
-                  "&:focus::-webkit-datetime-edit": { color: "#E5E7EB" },
-                  "&::-webkit-calendar-picker-indicator": { filter: "invert(1)" },
-                },
-                inputProps: {
-                  min: dateDebut || nowIso, // bloque avant date de début ou avant maintenant
-                  step: 900
-                },
-              },
+            onChange={(newValue) => setDateFin(roundToNearestQuarterHour(newValue))}
+            // minDateTime={dateDebut}
+            ampm={false}
+            minutesStep={15}
+            shouldDisableTime={(value, view) => {
+              if (view === "minutes") {
+                const minutes = value.minute();
+                return minutes % 15 !== 0;
+              }
+              if (view === "hours") return shouldDisableTime(value, view);
+              return false;
             }}
-            sx={{
-              "& .MuiOutlinedInput-root": {
-                "& fieldset": { borderColor: "#444" },
-                "&:hover fieldset": { borderColor: "#90CAF9" },
-                "&.Mui-focused fieldset": { borderColor: "#90CAF9" },
+            views={['year', 'month', 'day', 'hours', 'minutes']}
+            slotProps={{
+              textField: {
+                "data-testid":"date-fin-picker",
+                error: errors.dateFin || errors.ordreDates || errors.conflit,
+                helperText:
+                  errors.dateFin
+                    ? "La date de fin est requise"
+                    : errors.ordreDates
+                      ? "La fin doit être après le début"
+                      : errors.conflit
+                        ? "Ce créneau est déjà réservé pour cette salle"
+                        : "",
+                InputLabelProps: { sx: { color: "#aaa !important" } },
+                InputProps: { sx: { color: "#E5E7EB !important" } },
+                sx: {
+                  "& .MuiOutlinedInput-root": {
+                    "& fieldset": {
+                      borderColor: "#555 !important",
+                    },
+                    "&:hover fieldset": {
+                      borderColor: "#90CAF9 !important",
+                    },
+                    "&.Mui-focused fieldset": {
+                      borderColor: "#90CAF9 !important",
+                    },
+                  },
+                  "& .MuiInputBase-input": {
+                    color: "#E5E7EB !important",
+                    "&::placeholder": { color: "#aaa !important", opacity: 1 },
+                  },
+                  "& .MuiInputLabel-root": { color: "#aaa !important" },
+                  "& .MuiSvgIcon-root": { color: "#E5E7EB !important" },
+                },
               },
             }}
           />
+
         </DialogContent>
 
         <DialogActions
@@ -291,6 +374,6 @@ export default function ReserverSalle({ open, onClose, salle }) {
           Réservation créée avec succès
         </Alert>
       </Snackbar>
-    </>
+    </LocalizationProvider>
   );
 }
