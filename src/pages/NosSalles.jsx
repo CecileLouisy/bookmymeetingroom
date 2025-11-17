@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Grid,
   Card,
@@ -27,6 +28,8 @@ export default function NosSalles() {
   const [openReserveModal, setOpenReserveModal] = useState(false);
   const [selectedSalle, setSelectedSalle] = useState(null);
 
+  const navigate = useNavigate();
+
   const handleOpenReserve = (salle) => {
     setSelectedSalle(salle);
     setOpenReserveModal(true);
@@ -40,6 +43,10 @@ export default function NosSalles() {
   const handleOpenEdit = (id) => {
     setSelectedSalleId(id);
     setOpenEditModal(true);
+  };
+
+  const handleVoirReservations = (idSalle) => {
+    navigate(`/planningSalle/${idSalle}`);
   };
 
   useEffect(() => {
@@ -185,6 +192,7 @@ export default function NosSalles() {
                   size="small"
                   color="primary"
                   sx={{ textTransform: "none" }}
+                  onClick={() => handleVoirReservations(salle.id)}
                 >
                   Voir les réservations
                 </Button>
