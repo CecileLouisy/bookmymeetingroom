@@ -36,10 +36,13 @@
     },
     {
       "id": "b2b9",
-      "nbPersonnes": 36,
+      "nbPersonnes": 40,
       "dateDebut": "2025-11-19T03:30:00.408Z",
       "dateFin": "2025-11-19T22:30:00.408Z",
-      "idSalle": "ca62"
+      "idSalle": "ca62",
+      "segmentStart": "2025-11-19T03:30:00.408Z",
+      "segmentEnd": "2025-11-19T22:30:00.408Z",
+      "dayKey": "2025-11-19"
     },
     {
       "id": "d2a3",
@@ -50,10 +53,13 @@
     },
     {
       "id": "a860",
-      "nbPersonnes": 15,
-      "dateDebut": "2025-11-25T00:45:00.084Z",
-      "dateFin": "2025-11-25T03:45:00.084Z",
-      "idSalle": "ca62"
+      "nbPersonnes": 12,
+      "dateDebut": "2025-11-25T01:45:00.084Z",
+      "dateFin": "2025-11-25T07:45:00.084Z",
+      "idSalle": "ca62",
+      "segmentStart": "2025-11-24T23:45:00.084Z",
+      "segmentEnd": "2025-11-25T07:45:00.084Z",
+      "dayKey": "2025-11-25"
     }
   ]
 }
