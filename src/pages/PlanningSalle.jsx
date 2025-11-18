@@ -5,6 +5,7 @@ import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import dayjs from "dayjs";
 import "dayjs/locale/fr";
+import ModifierReservation from "../components/modales/reservation/ModifierReservation";
 
 dayjs.locale("fr");
 
@@ -14,6 +15,18 @@ export default function PlanningSalle() {
   const [reservations, setReservations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [erreur, setErreur] = useState(null);
+
+  const [reservationSelectionnee, setReservationSelectionnee] = useState(null);
+  const [modifierOpen, setModifierOpen] = useState(false);
+
+  const handleOpenModifier = (reservation) => {
+    setReservationSelectionnee(reservation);
+    setModifierOpen(true);
+  };
+
+  const handleCloseModifier = () => {
+    setModifierOpen(false);
+  };
 
   useEffect(() => {
     const chargerDonnees = async () => {
@@ -342,6 +355,7 @@ export default function PlanningSalle() {
                             aria-label="modifier la réservation"
                             data-testid={`edit-reservation-${seg.id}`}
                             sx={{ color: "#b1c8f1ff", p: 0.25 }}
+                            onClick={() => handleOpenModifier(seg)}
                           >
                             <EditIcon fontSize="inherit" />
                           </IconButton>
@@ -363,6 +377,13 @@ export default function PlanningSalle() {
           })}
         </Box>
       </Box>
+      {/* Modales */}
+      <ModifierReservation
+        open={modifierOpen}
+        onClose={handleCloseModifier}
+        salle={salle}
+        reservation={reservationSelectionnee}
+      />
     </Box>
   );
 }
