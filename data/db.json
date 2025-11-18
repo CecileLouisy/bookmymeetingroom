@@ -28,23 +28,6 @@
   ],
   "reservations": [
     {
-      "id": "1c98",
-      "nbPersonnes": 2,
-      "dateDebut": "2025-11-24T15:30:00.118Z",
-      "dateFin": "2025-11-24T20:30:00.118Z",
-      "idSalle": "ca62"
-    },
-    {
-      "id": "b2b9",
-      "nbPersonnes": 40,
-      "dateDebut": "2025-11-19T03:30:00.408Z",
-      "dateFin": "2025-11-19T22:30:00.408Z",
-      "idSalle": "ca62",
-      "segmentStart": "2025-11-19T03:30:00.408Z",
-      "segmentEnd": "2025-11-19T22:30:00.408Z",
-      "dayKey": "2025-11-19"
-    },
-    {
       "id": "d2a3",
       "nbPersonnes": 50,
       "dateDebut": "2025-11-25T09:30:00.655Z",

@@ -6,6 +6,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import dayjs from "dayjs";
 import "dayjs/locale/fr";
 import ModifierReservation from "../components/modales/reservation/ModifierReservation";
+import SupprimerReservation from "../components/modales/reservation/SupprimerReservation";
 
 dayjs.locale("fr");
 
@@ -18,6 +19,10 @@ export default function PlanningSalle() {
 
   const [reservationSelectionnee, setReservationSelectionnee] = useState(null);
   const [modifierOpen, setModifierOpen] = useState(false);
+
+  const [reservationASupprimerId, setReservationASupprimerId] = useState(null);
+  const [supprimerOpen, setSupprimerOpen] = useState(false);
+
 
   const handleOpenModifier = (reservation) => {
     setReservationSelectionnee(reservation);
@@ -364,6 +369,10 @@ export default function PlanningSalle() {
                             aria-label="supprimer la réservation"
                             data-testid={`delete-reservation-${seg.id}`}
                             sx={{ color: "#ae1010ff", p: 0.25 }}
+                            onClick={() => {
+                              setReservationASupprimerId(seg.id);
+                              setSupprimerOpen(true);
+                            }}
                           >
                             <DeleteIcon fontSize="inherit" />
                           </IconButton>
@@ -384,6 +393,12 @@ export default function PlanningSalle() {
         salle={salle}
         reservation={reservationSelectionnee}
       />
+      <SupprimerReservation
+        open={supprimerOpen}
+        onClose={() => setSupprimerOpen(false)}
+        reservationId={reservationASupprimerId}
+      />
+
     </Box>
   );
 }
