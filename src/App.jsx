@@ -4,7 +4,6 @@ import NosSalles from "./pages/NosSalles";
 import PlanningGlobal from "./pages/PlanningGlobal";
 import PlanningSalle from "./pages/PlanningSalle";
 import "./App.css";
-import "react-big-calendar/lib/css/react-big-calendar.css";
 
 export default function App() {
   return (
