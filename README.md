@@ -23,8 +23,6 @@ Frontend en Vite + React + Material UI, backend simulé avec **json-server**, te
 - [npm](https://www.npmjs.com/) (fourni avec Node)
 
 Vérifier les versions :
-
-```bash
 node -v
 npm -v
 
