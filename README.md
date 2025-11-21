@@ -1,16 +1,83 @@
-# React + Vite
+# BookMyMeetingRoom
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Application React pour gérer des salles de réunion et leurs réservations.  
+Frontend en Vite + React + Material UI, backend simulé avec **json-server**, tests avec **Jest** .
 
-Currently, two official plugins are available:
+###
+# Stack technique
+###
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- **React** (via Vite)
+- **React Router**
+- **Material UI (MUI)** + MUI Date/Time Pickers
+- **dayjs** pour la gestion des dates
+- **json-server** pour simuler une API REST (`data/db.json`)
+- **Jest** + **@testing-library/react** pour les tests
+- **ESLint** + **Prettier** pour la qualité du code
 
-## React Compiler
+###
+# Pré-requis
+###
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- [Node.js](https://nodejs.org/) **v18+** (idéalement v20+)
+- [npm](https://www.npmjs.com/) (fourni avec Node)
 
-## Expanding the ESLint configuration
+Vérifier les versions :
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+node -v
+npm -v
+
+###
+# Installation
+###
+-Cloner le dépôt puis installer les dépendances :
+
+git clone todo url github
+cd bookmymeetingroom
+
+npm install
+
+---
+
+Backend mock : json-server
+
+L’API est simulée avec json-server à partir du fichier data/db.json.
+
+###
+# Pour démarrer le serveur :
+###
+
+npm run server
+
+
+Par défaut, le serveur tourne sur : http://localhost:3001
+
+Endpoints classiques utilisés par l’app :
+
+GET http://localhost:3001/salles
+
+GET http://localhost:3001/reservations
+
+éventuellement GET/POST/PUT/DELETE sur ces mêmes collections
+
+Important : pour que l’application fonctionne correctement en mode dev, le serveur json-server doit être lancé en parallèle
+
+###
+# Démarrer le frontend Vite :
+###
+
+npm run dev
+
+Ouvrir le navigateur sur l’URL affichée par Vite, par exemple :
+
+http://localhost:5173
+
+###
+# Tests
+###
+
+Les tests sont écrits avec Jest 
+Lancer Jest en mode watch 
+
+npm test
