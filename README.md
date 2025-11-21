@@ -32,6 +32,7 @@ npm -v
 -Cloner le dépôt puis installer les dépendances :
 
 git clone https://github.com/CecileLouisy/bookmymeetingroom.git
+
 cd bookmymeetingroom
 
 npm install
